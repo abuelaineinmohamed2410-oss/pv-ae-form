@@ -2,142 +2,151 @@ import streamlit as st
 from docx import Document
 import pandas as pd
 
-st.set_page_config(page_title="PV AE Online System", layout="wide")
+st.set_page_config(page_title="PV AE System", layout="wide")
 
-st.title("🧾 Adverse Event Reporting Form (Online System)")
+st.title("🧾 Pharmacovigilance AE Reporting System (PRO)")
 
-# -----------------------------
-# SESSION STORAGE
-# -----------------------------
-if "drugs" not in st.session_state:
-    st.session_state.drugs = []
+# =========================
+# SESSION STATE
+# =========================
+if "products" not in st.session_state:
+    st.session_state.products = []
 
 if "aes" not in st.session_state:
     st.session_state.aes = []
 
-# =============================
-# 1. PRODUCT INFORMATION
-# =============================
-st.header("1. Product Information")
+# =========================
+# 1. PROGRAM PRODUCT (FIXED)
+# =========================
+st.header("1. Program Product (Entresto)")
 
-product_name = st.text_input("Product Name", "Entresto 50 mg")
-context = st.text_input("Context of Use", "Program product")
+program_product = {
+    "name": "Entresto",
+    "dose": st.text_input("Dose"),
+    "route": st.text_input("Route"),
+    "frequency": st.text_input("Frequency"),
+    "start": st.text_input("Start Date"),
+    "end": st.text_input("End Date"),
+    "indication": st.text_input("Indication"),
+    "suspected": st.selectbox("Suspected", ["Unknown", "Yes", "No"])
+}
 
-suspected = st.selectbox(
-    "Suspected to cause AE?",
-    ["Unknown / Not reported", "Yes", "No"]
-)
-
-start_date = st.text_input("Start Date", "NA")
-end_date = st.text_input("End Date", "NA")
-
-indication = st.text_input("Indication", "HF")
-route = st.text_input("Route", "Oral")
-dose = st.text_input("Dose", "50 mg")
-frequency = st.text_input("Frequency", "half tablet twice daily")
-
-# =============================
-# 2. ADDITIONAL PRODUCTS
-# =============================
+# =========================
+# 2. ADDITIONAL PRODUCTS (PRO FORM)
+# =========================
 st.header("2. Additional Products")
 
-with st.form("drug_form"):
-    d_name = st.text_input("Product Name")
-    d_dose = st.text_input("Dose")
-    d_route = st.text_input("Route")
-    d_ind = st.text_input("Indication")
-    add = st.form_submit_button("Add Product")
+with st.expander("➕ Add Additional Product"):
+    with st.form("add_product"):
+        p_name = st.text_input("Product Name")
+        p_dose = st.text_input("Dose")
+        p_route = st.text_input("Route")
+        p_start = st.text_input("Start Date")
+        p_end = st.text_input("End Date")
+        p_ind = st.text_input("Indication")
+        p_sus = st.selectbox("Suspected?", ["Unknown", "Yes", "No"])
 
-    if add:
-        st.session_state.drugs.append({
-            "name": d_name,
-            "dose": d_dose,
-            "route": d_route,
-            "ind": d_ind
-        })
+        submit_p = st.form_submit_button("Save Product")
 
-st.dataframe(pd.DataFrame(st.session_state.drugs))
+        if submit_p:
+            st.session_state.products.append({
+                "name": p_name,
+                "dose": p_dose,
+                "route": p_route,
+                "start": p_start,
+                "end": p_end,
+                "ind": p_ind,
+                "sus": p_sus
+            })
 
-# =============================
-# 3. ADVERSE EVENTS
-# =============================
+st.dataframe(pd.DataFrame(st.session_state.products))
+
+# =========================
+# 3. ADVERSE EVENTS (PRO FORM)
+# =========================
 st.header("3. Adverse Events")
 
-with st.form("ae_form"):
-    ae = st.text_input("Adverse Event", "Off label dose")
-    causality = st.text_input("Causality", "NA")
-    outcome = st.text_input("Outcome", "NA")
-    serious = st.text_input("Seriousness", "NA")
-    desc = st.text_area("Description")
+with st.expander("➕ Add Adverse Event"):
+    with st.form("add_ae"):
+        ae_name = st.text_input("Event Name")
+        ae_start = st.text_input("Start Date")
+        ae_end = st.text_input("End Date")
+        ae_caus = st.text_input("Causality")
+        ae_out = st.text_input("Outcome")
+        ae_ser = st.text_input("Seriousness")
+        ae_desc = st.text_area("Description")
 
-    add_ae = st.form_submit_button("Add AE")
+        submit_ae = st.form_submit_button("Save AE")
 
-    if add_ae:
-        st.session_state.aes.append({
-            "ae": ae,
-            "causality": causality,
-            "outcome": outcome,
-            "serious": serious,
-            "desc": desc
-        })
+        if submit_ae:
+            st.session_state.aes.append({
+                "name": ae_name,
+                "start": ae_start,
+                "end": ae_end,
+                "caus": ae_caus,
+                "out": ae_out,
+                "ser": ae_ser,
+                "desc": ae_desc
+            })
 
 st.dataframe(pd.DataFrame(st.session_state.aes))
 
-# =============================
+# =========================
 # 4. PATIENT INFO
-# =============================
+# =========================
 st.header("4. Patient Information")
 
 gender = st.selectbox("Gender", ["Male", "Female"])
-age = st.number_input("Age", value=56)
-dob = st.text_input("Date of Birth", "01/12/1969")
-patient_id = st.text_input("Patient ID", "0012-0004-0607-XX")
-initials = st.text_input("Initials", "T.A.S")
+age = st.number_input("Age", value=50)
+dob = st.text_input("DOB")
+patient_id = st.text_input("Patient ID")
+initials = st.text_input("Initials")
 
-# =============================
-# 5. CONTACT INFO
-# =============================
+# =========================
+# 5. CONTACT
+# =========================
 st.header("5. Contact Information")
 
-country = st.text_input("Country", "Egypt")
-mrd = st.text_input("MRD Date", "24-Apr-26")
-
+country = st.text_input("Country")
+mrd = st.text_input("MRD Date")
 patient_consent = st.selectbox("Patient Consent", ["Yes", "No"])
 hcp_consent = st.selectbox("HCP Consent", ["Yes", "No"])
 
-# =============================
-# GENERATE WORD FILE
-# =============================
-st.header("6. Generate Report")
+# =========================
+# 6. GENERATE REPORT
+# =========================
+st.header("6. Generate QC Report")
 
-if st.button("📄 Generate Word Report"):
+if st.button("📄 Generate Word File"):
 
     doc = Document()
     doc.add_heading("Adverse Event Reporting Form", 0)
 
-    # PRODUCT
-    doc.add_heading("1. Product Information", level=1)
-    doc.add_paragraph(f"Product Name: {product_name}")
-    doc.add_paragraph(f"Context: {context}")
-    doc.add_paragraph(f"Suspected: {suspected}")
-    doc.add_paragraph(f"Start Date: {start_date}")
-    doc.add_paragraph(f"End Date: {end_date}")
-    doc.add_paragraph(f"Indication: {indication}")
-    doc.add_paragraph(f"Route: {route}")
-    doc.add_paragraph(f"Dose: {dose}")
-    doc.add_paragraph(f"Frequency: {frequency}")
+    # PROGRAM PRODUCT
+    doc.add_heading("1. Program Product", level=1)
+    doc.add_paragraph(f"Name: {program_product['name']}")
+    doc.add_paragraph(f"Dose: {program_product['dose']}")
+    doc.add_paragraph(f"Route: {program_product['route']}")
+    doc.add_paragraph(f"Frequency: {program_product['frequency']}")
+    doc.add_paragraph(f"Start: {program_product['start']}")
+    doc.add_paragraph(f"End: {program_product['end']}")
+    doc.add_paragraph(f"Indication: {program_product['indication']}")
+    doc.add_paragraph(f"Suspected: {program_product['suspected']}")
 
     # ADDITIONAL PRODUCTS
     doc.add_heading("2. Additional Products", level=1)
-    for d in st.session_state.drugs:
-        doc.add_paragraph(f"{d['name']} | {d['dose']} | {d['route']} | {d['ind']}")
+    for p in st.session_state.products:
+        doc.add_paragraph(
+            f"{p['name']} | {p['dose']} | {p['route']} | "
+            f"{p['start']} - {p['end']} | {p['ind']} | Suspected: {p['sus']}"
+        )
 
-    # AEs
+    # AES
     doc.add_heading("3. Adverse Events", level=1)
     for a in st.session_state.aes:
         doc.add_paragraph(
-            f"{a['ae']} | Causality: {a['causality']} | "
-            f"Outcome: {a['outcome']} | Seriousness: {a['serious']}"
+            f"{a['name']} | {a['start']} - {a['end']} | "
+            f"Causality: {a['caus']} | Outcome: {a['out']} | Seriousness: {a['ser']}"
         )
         doc.add_paragraph(f"Description: {a['desc']}")
 
@@ -156,7 +165,7 @@ if st.button("📄 Generate Word Report"):
     doc.add_paragraph(f"Patient Consent: {patient_consent}")
     doc.add_paragraph(f"HCP Consent: {hcp_consent}")
 
-    file_name = "PV_QC_Report.docx"
+    file_name = "QC_AE_Report.docx"
     doc.save(file_name)
 
     st.success("Report generated successfully!")
